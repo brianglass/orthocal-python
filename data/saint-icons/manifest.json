@@ -34,5 +34,14 @@
     "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
     "name": "Prophet Habakkuk",
     "source_url": "https://commons.wikimedia.org/wiki/File:Habakkuk.jpg"
+  },
+  "6053": {
+    "attribution": "Unknown Russian icon painter, Novgorod, State Tretyakov Gallery",
+    "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
+    "file": "6053.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "Great Martyr Barbara",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Varvara_icon.jpg"
   }
 }
