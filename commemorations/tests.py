@@ -205,3 +205,41 @@ class CanonicalLinkTestCase(TestCase):
     def test_search_results_point_to_the_plain_search_page(self):
         response = self.client.get(reverse('saint-search'), {'q': 'zzzz'})
         self.assertContains(response, f'<link rel="canonical" href="http://testserver{reverse("saint-search")}">')
+
+
+class MergedSaintTestCase(TestCase):
+    """Catherine was two Saint records -- a story-less Slavic one on Nov 24
+    and a Greek one with her life on Nov 25 -- until they were merged."""
+
+    catherine = 'holy-great-martyr-and-most-wise-catherine-of-alexandria-and-those-with-her-305'
+
+    def test_both_traditions_link_to_her_life(self):
+        for tradition, day, commemoration in (('slavic', 24, 5595), ('greek', 25, 6255)):
+            with self.subTest(tradition):
+                response = self.client.get(reverse('readings', kwargs={
+                    'tradition': tradition, 'cal': 'gregorian', 'year': 2026, 'month': 11, 'day': day,
+                }))
+                self.assertContains(response, f'<a href="#commemoration-{commemoration}">')
+                self.assertContains(response, f'id="commemoration-{commemoration}"')
+
+    def test_saint_page_lists_both_dates(self):
+        response = self.client.get(reverse('saint-detail', args=[f'{self.catherine}-11-24']))
+
+        self.assertContains(response, 'November 24')
+        self.assertContains(response, 'November 25')
+
+    def test_old_slug_redirects(self):
+        response = self.client.get(reverse('saint-detail', args=[f'{self.catherine}-11-25']))
+
+        self.assertRedirects(response, reverse('saint-detail', args=[f'{self.catherine}-11-24']),
+                             status_code=301)
+
+    def test_slug_with_a_date_the_saint_lacks_is_not_found(self):
+        response = self.client.get(reverse('saint-detail', args=[f'{self.catherine}-3-1']))
+
+        self.assertEqual(404, response.status_code)
+
+    def test_unknown_slug_is_not_found(self):
+        response = self.client.get(reverse('saint-detail', args=['no-such-saint']))
+
+        self.assertEqual(404, response.status_code)

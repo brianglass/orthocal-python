@@ -1,6 +1,8 @@
+import re
 from types import SimpleNamespace
 
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from calendarium.datetools import Calendar, Tradition, cal_session_key, gregorian_to_julian
@@ -144,8 +146,39 @@ def search_view(request):
     })
 
 
+_DATED_SLUG = re.compile(r'^(?P<base>.+)-(?P<month>\d{1,2})-(?P<day>\d{1,2})$')
+
+
+def _moved_saint(slug):
+    """The saint a no-longer-valid slug now belongs to, or None.
+
+    A slug ends in the saint's earliest fixed commemoration date, so merging
+    two records of one saint can move that date -- Catherine's slug went
+    from -11-25 to -11-24 when her Slavic Nov 24 record was folded into her
+    Greek Nov 25 one. The old URL still names the saint and one of their
+    dates, so match on both."""
+
+    if not (match := _DATED_SLUG.match(slug)):
+        return None
+    candidates = list(
+        Saint.objects.filter(
+            slug__startswith=match['base'] + '-',
+            daycommemoration__day__pdist=999,
+            daycommemoration__day__month=int(match['month']),
+            daycommemoration__day__day=int(match['day']),
+        ).distinct()[:2]
+    )
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def saint_detail_view(request, slug):
-    saint = _attach_display_name(get_object_or_404(Saint, slug=slug))
+    try:
+        saint = Saint.objects.get(slug=slug)
+    except Saint.DoesNotExist:
+        if moved := _moved_saint(slug):
+            return redirect('saint-detail', moved.slug, permanent=True)
+        raise Http404('No such saint')
+    saint = _attach_display_name(saint)
 
     commemorations = list(
         DayCommemoration.objects.filter(saints=saint)

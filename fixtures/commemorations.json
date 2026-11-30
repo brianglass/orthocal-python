@@ -2649,14 +2649,6 @@
 },
 {
   "model": "commemorations.saint",
-  "pk": 5472,
-  "fields": {
-    "name": "Greatmartyr Catherine of Alexandria",
-    "full_name": null
-  }
-},
-{
-  "model": "commemorations.saint",
   "pk": 5473,
   "fields": {
     "name": "Hieromartyr Clement, Pope of Rome",
@@ -18548,7 +18540,7 @@
   "fields": {
     "day": 865,
     "title": "Greatmartyr Catherine of Alexandria",
-    "story": null,
+    "story": "<p>“Saint Catherine, who was from Alexandria, was the daughter of Constas (or Cestus). She was an exceedingly beautiful maiden, most chaste, and illustrious in wealth, lineage, and learning. By her steadfast understanding, she utterly vanquished the passionate and unbridled soul of Maximinus, the tyrant of Alexandria; and by her eloquence, she stopped the mouths of the so-called philosophers who had been gathered to dispute with her. She was crowned with the crown of martyrdom in the year 305. Her holy relics were taken by Angels to the holy mountain of Sinai, where they were discovered many years later; the famous monastery of Saint Catherine was originally dedicated to the Holy Transfiguration of the Lord and the Burning Bush, but later was dedicated to Saint Catherine.” <i>(Great Horologion)</i> So great was St Catherine’s eloquence that the fifty orators assigned to debate her recognized their error and, as a body, asked for baptism, for which Maximinus condemned them all to death. The Saint was then subjected to torture on a specially-constructed spiked wheel (with which she is usually shown in her icon), but an angel loosed her and miraculously smashed the wheel. Maximinus’ own wife and 200 soldiers, seeing her sufferings and the nobility with which she bore them, were moved to profess their faith in Christ and their yearning to be baptized. All of them were put to death. Finally Catherine herself was led outside the walls of Alexandria and, after a prayer of thanksgiving to God, was beheaded.</p>",
     "rank": 2,
     "high_rank": false,
     "new_style": false,
@@ -42256,7 +42248,7 @@
   "pk": 362,
   "fields": {
     "commemoration": 5595,
-    "saint": 5472,
+    "saint": 6125,
     "order": 1
   }
 },
