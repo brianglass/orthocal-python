@@ -62,6 +62,15 @@
     "name": "Spyridon the Wonderworker",
     "source_url": "https://commons.wikimedia.org/wiki/File:Spiridon_of_Trimithus_(Menologion_of_Basil_II).jpg"
   },
+  "5495": {
+    "attribution": "Illuminators of the Menologion of Basil II, folio 243, Vatican Library",
+    "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
+    "file": "5495.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "Martyrs Thyrsus, Leucius and Callinicus",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Thyrsus,_Leucius_and_Callinicus_of_Nicomedia_(Menologion_of_Basil_II).jpg"
+  },
   "5584": {
     "attribution": "Unknown Greek icon painter",
     "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
