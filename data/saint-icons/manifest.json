@@ -88,5 +88,14 @@
     "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
     "name": "John of Damascus",
     "source_url": "https://commons.wikimedia.org/wiki/File:Ioann_Damaskin_ikona.jpg"
+  },
+  "6133": {
+    "attribution": "Unknown Byzantine icon painter, 12th century, State Tretyakov Gallery",
+    "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
+    "file": "6133.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "The Theotokos",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vladimirskaya.jpg"
   }
 }
