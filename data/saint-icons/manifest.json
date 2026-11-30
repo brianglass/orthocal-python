@@ -43,5 +43,14 @@
     "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
     "name": "Great Martyr Barbara",
     "source_url": "https://commons.wikimedia.org/wiki/File:Varvara_icon.jpg"
+  },
+  "6054": {
+    "attribution": "Unknown icon painter, Mount Athos, early 14th century",
+    "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
+    "file": "6054.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "John of Damascus",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ioann_Damaskin_ikona.jpg"
   }
 }
