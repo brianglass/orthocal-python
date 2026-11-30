@@ -116,6 +116,15 @@
     "name": "John of Damascus",
     "source_url": "https://commons.wikimedia.org/wiki/File:Ioann_Damaskin_ikona.jpg"
   },
+  "6069": {
+    "attribution": "Illuminators of the Menologion of Basil II, folio 242, Vatican Library",
+    "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
+    "file": "6069.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "Virgin Martyr Lucy of Syracuse",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Lucy_of_Syracuse_(Menologion_of_Basil_II).jpg"
+  },
   "6133": {
     "attribution": "Unknown Byzantine icon painter, 12th century, State Tretyakov Gallery",
     "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
