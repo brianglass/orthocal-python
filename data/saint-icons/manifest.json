@@ -53,6 +53,15 @@
     "name": "Daniel the Stylite",
     "source_url": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_054.jpg"
   },
+  "5492": {
+    "attribution": "Illuminators of the Menologion of Basil II, folio 239, Vatican Library",
+    "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
+    "file": "5492.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "Spyridon the Wonderworker",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Spiridon_of_Trimithus_(Menologion_of_Basil_II).jpg"
+  },
   "5584": {
     "attribution": "Unknown Greek icon painter",
     "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
