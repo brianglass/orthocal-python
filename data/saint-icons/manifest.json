@@ -80,6 +80,15 @@
     "name": "Hieromartyr Eleutherius of Illyria",
     "source_url": "https://commons.wikimedia.org/wiki/File:Eleuterus_of_Illyria_(Menologion_of_Basil).jpg"
   },
+  "5499": {
+    "attribution": "Illuminators of the Menologion of Basil II, folio 248, Vatican Library",
+    "changes": "Encoded as PNG from the 500-pixel-wide Wikimedia Commons preview.",
+    "file": "5499.png",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "name": "Prophet Haggai",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Haggai_(Menologion_of_Basil_II).jpg"
+  },
   "5584": {
     "attribution": "Unknown Greek icon painter",
     "changes": "Encoded as PNG and scaled down where needed to fit within 768 by 768 pixels.",
