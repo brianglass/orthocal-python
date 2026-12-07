@@ -99,6 +99,44 @@ def _prefer_tradition(rows, tradition):
     return kept
 
 
+def _merge_duplicate_readings(readings):
+    """Show a passage once when two of a service's readings are the same.
+
+    The day's cycle reading and a saint's proper sometimes coincide -- St
+    Sabbas's Epistle is Galatians 5:22-6:2, and so is the Saturday's in some
+    years -- and two saints kept together can share a Vespers reading. The
+    passage is read once (the Typikon names one Epistle and one Gospel per
+    Liturgy), so it is listed once, where it first appears, carrying the
+    labels of every reading it stands for.
+
+    Labels contained in another are dropped ("Theotokos" beside "Sunday
+    after Nativity and Theotokos"), and a label that already has an "and" is
+    set off with a semicolon. The label is changed on the in-memory Reading
+    only; nothing is written.
+    """
+
+    kept = []
+    labels = {}  # id of each kept reading -> its labels, in order
+
+    for reading in readings:
+        twin = next((r for r in kept
+                     if r.source == reading.source and r.pericope.display == reading.pericope.display), None)
+        if twin is None:
+            kept.append(reading)
+            labels[id(reading)] = [reading.desc]
+        else:
+            labels[id(twin)].append(reading.desc)
+
+    for reading in kept:
+        descs = [d for d in dict.fromkeys(labels[id(reading)]) if d]
+        descs = [d for d in descs if not any(d != other and d in other for other in descs)]
+        if len(labels[id(reading)]) > 1:
+            separator = '; ' if any(' and ' in d for d in descs) else ' and '
+            reading.desc = separator.join(descs)
+
+    return kept
+
+
 def _has_story(dc):
     """Whether dc.story has any text. Every story in the data has visible text
     once its markup is stripped -- nine that were only '<p></p>' were cleared
@@ -690,6 +728,7 @@ class Day:
             else:
                 self.readings.append(reading)
 
+        self.readings = _merge_duplicate_readings(self.readings)
         self._add_ordo_alternatives(fetch_content)
 
         return self.readings
