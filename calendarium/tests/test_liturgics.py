@@ -2016,3 +2016,75 @@ class TestDayOverrides(TestCase):
                     changed or anchors,
                     'override changes no field and anchors no commemoration; '
                     'it has no reason to exist')
+
+
+class TestDuplicateReadings(TestCase):
+    """A passage two of a service's readings share is listed once."""
+
+    def readings(self, tradition, year, month, day, source, calendar=datetools.Calendar.Gregorian):
+        day = liturgics.Day(year, month, day, calendar=calendar, tradition=Tradition(tradition))
+        return [(r.pericope.display, r.desc) for r in day.get_readings() if r.source == source]
+
+    def test_cycle_reading_and_saints_coincide(self):
+        # The Saturday's Epistle in 2026 is also St Sabbas's.
+        epistles = self.readings('slavic', 2026, 12, 5, 'Epistle')
+        self.assertEqual([('Galatians 5.22-6.2', 'St Sabbas')], epistles)
+
+    def test_two_saints_share_a_vespers_reading(self):
+        vespers = self.readings('slavic', 2026, 7, 5, 'Vespers')
+        self.assertIn(('Wisdom of Solomon 3.1-9', 'Athanasius and Sergius'), vespers)
+        self.assertEqual(1, [p for p, _ in vespers].count('Wisdom of Solomon 3.1-9'))
+
+    def test_contained_label_is_dropped(self):
+        gospels = self.readings('slavic', 2027, 12, 26, 'Gospel')
+        self.assertIn(('Matthew 2.13-23', 'Sunday after Nativity and Theotokos'), gospels)
+
+    def test_label_with_and_is_set_off_with_a_semicolon(self):
+        # Julian Dec 29, 2025, the Holy Innocents, on the Sunday after Nativity.
+        gospels = self.readings('greek', 2026, 1, 11, 'Gospel', calendar=datetools.Calendar.Julian)
+        self.assertIn(('Matthew 2.13-23', 'Sunday after Nativity and Theotokos; Holy Innocents'), gospels)
+
+    def test_different_services_keep_their_own(self):
+        # Luke 6:17-23 is St Sabbas's Matins Gospel; a Liturgy Gospel of the
+        # same passage would still be listed, since it is read twice.
+        day = liturgics.Day(2026, 12, 5)
+        sources = [r.source for r in day.get_readings()]
+        self.assertEqual(['Vespers'] * 3 + ['Matins Gospel', 'Epistle', 'Gospel', 'Gospel'], sources)
+
+    def test_abbreviated_indices_point_at_the_merged_reading(self):
+        day = liturgics.Day(2026, 12, 5)
+        readings = day.get_readings()
+        day.get_abbreviated_readings()
+        epistle, gospel = (readings[i] for i in day.abbreviated_reading_indices)
+        self.assertEqual('Galatians 5.22-6.2', epistle.pericope.display)
+        self.assertEqual('Gospel', gospel.source)
+
+
+class TestGreekPropersReplaceCommonOnes(TestCase):
+    """A greek row replaces the common row for the same commemoration only
+    when their labels match, since the label is part of _prefer_tradition's
+    slot. These three were labelled differently, so Greek listed both."""
+
+    def readings(self, tradition, year, month, day):
+        day = liturgics.Day(year, month, day, tradition=Tradition(tradition))
+        return [(r.source, r.pericope.display) for r in day.get_readings() if r.month]
+
+    def test_st_matthew(self):
+        greek = self.readings('greek', 2026, 11, 16)
+        self.assertIn(('Epistle', 'Romans 10.11-11.2'), greek)
+        self.assertNotIn(('Epistle', '1 Corinthians 4.9-16'), greek)
+        self.assertEqual(1, greek.count(('Gospel', 'Matthew 9.9-13')))
+        self.assertIn(('Epistle', '1 Corinthians 4.9-16'), self.readings('slavic', 2026, 11, 16))
+
+    def test_twelve_apostles(self):
+        greek = self.readings('greek', 2026, 6, 30)
+        self.assertIn(('Gospel', 'Matthew 9.36, 10.1-8'), greek)
+        self.assertNotIn(('Gospel', 'Mark 3.13-19'), greek)
+        self.assertEqual(1, greek.count(('Epistle', '1 Corinthians 4.9-16')))
+        self.assertIn(('Gospel', 'Mark 3.13-19'), self.readings('slavic', 2026, 6, 30))
+
+    def test_simon_the_zealot(self):
+        greek = self.readings('greek', 2027, 5, 10)
+        self.assertIn(('Gospel', 'Luke 6.12-19'), greek)
+        self.assertNotIn(('Gospel', 'Matthew 13.54-58'), greek)
+        self.assertIn(('Gospel', 'Matthew 13.54-58'), self.readings('slavic', 2027, 5, 10))
