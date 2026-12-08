@@ -738,10 +738,11 @@ main#orthocal p {
 .fasts-preview-calendar td.outside {
     background: var(--color-bg-table-cell);
 }
-.fasts-preview-calendar td.outside time {
+/* td > time: the cell's day number, not the date in its nested dialog. */
+.fasts-preview-calendar td.outside > time {
     color: var(--color-text-faint);
 }
-.fasts-preview-calendar time {
+.fasts-preview-calendar td > time {
     display: block;
     font-size: 0.85em;
     color: var(--color-text-secondary);
@@ -772,10 +773,12 @@ main#orthocal p {
     position: absolute;
     inset: 0;
 }
-.fasts-preview-calendar td:has(.fasts-preview-event):hover {
+/* Each day's dialog is nested in its cell, and hovering the open dialog
+   counts as hovering the cell: skip the hover look while it's open. */
+.fasts-preview-calendar td:has(.fasts-preview-event):not(:has(dialog[open])):hover {
     background: var(--color-bg-table-hover);
 }
-.fasts-preview-calendar td:has(.fasts-preview-event):hover .fasts-preview-event {
+.fasts-preview-calendar td:has(.fasts-preview-event):not(:has(dialog[open])):hover .fasts-preview-event {
     background: var(--color-bg-table-fast-hover);
 }
 
@@ -789,6 +792,8 @@ main#orthocal p {
     /* The page justifies #content and centers headings; a justified line
        ahead of a long URL spreads its words across the dialog. */
     text-align: left;
+    /* Nested in an event's cell, it would inherit the cell's pointer. */
+    cursor: auto;
 }
 /* Without these two, scrolling over the backdrop or inside the dialog
    scrolls the page behind it. */
@@ -799,6 +804,9 @@ main#orthocal p {
     overflow: hidden;
     overscroll-behavior: contain;
     background: rgba(0, 0, 0, 0.4);
+    /* Set here too: the cursor the dialog would otherwise inherit from its
+       event's cell doesn't stop at the dialog's own cursor: auto. */
+    cursor: default;
 }
 .fasts-preview-dialog h1 {
     margin: 0 0 0.5em;

@@ -71,7 +71,7 @@
 		<p>The next two weeks of the Slavic, new calendar feed, as they'd appear in your calendar. Select a day to see it in detail.</p>
 
 		{% if fasts_preview.entries %}
-			{# Wide screens: a month-view table, each event opening its notes in a dialog. #}
+			{# Wide screens: a month-view table, each event opening its notes in a dialog nested in its cell. #}
 			<table class="fasts-preview-calendar">
 				<thead>
 					<tr>
@@ -92,6 +92,13 @@
 									<time datetime="{{ cell.date|date:"Y-m-d" }}">{% if cell.date.day == 1 or forloop.parentloop.first and forloop.first %}{{ cell.date|date:"M j" }}{% else %}{{ cell.date.day }}{% endif %}</time>
 									{% if cell.entry %}
 										<button type="button" class="fasts-preview-event" command="show-modal" commandfor="fast-{{ cell.date|date:"Y-m-d" }}">{{ cell.entry.title }}</button>
+										<dialog id="fast-{{ cell.date|date:"Y-m-d" }}" class="fasts-preview-dialog" closedby="any" aria-labelledby="fast-{{ cell.date|date:"Y-m-d" }}-title">
+											<h1 id="fast-{{ cell.date|date:"Y-m-d" }}-title">{{ cell.entry.title }}</h1>
+											<p><time datetime="{{ cell.date|date:"Y-m-d" }}">{{ cell.date|date:"l, F j" }}</time></p>
+											<p>{{ cell.entry.rule }}</p>
+											<p>Follow this link for the full day: <a href="{{ cell.entry.url }}" autofocus>{{ cell.entry.url }}</a></p>
+											<button type="button" command="close" commandfor="fast-{{ cell.date|date:"Y-m-d" }}">Close</button>
+										</dialog>
 									{% endif %}
 								</td>
 							{% endfor %}
@@ -99,16 +106,6 @@
 					{% endfor %}
 				</tbody>
 			</table>
-
-			{% for entry in fasts_preview.entries %}
-				<dialog id="fast-{{ entry.date|date:"Y-m-d" }}" class="fasts-preview-dialog" closedby="any" aria-labelledby="fast-{{ entry.date|date:"Y-m-d" }}-title">
-					<h1 id="fast-{{ entry.date|date:"Y-m-d" }}-title">{{ entry.title }}</h1>
-					<p><time datetime="{{ entry.date|date:"Y-m-d" }}">{{ entry.date|date:"l, F j" }}</time></p>
-					<p>{{ entry.rule }}</p>
-					<p>Follow this link for the full day: <a href="{{ entry.url }}" autofocus>{{ entry.url }}</a></p>
-					<button type="button" command="close" commandfor="fast-{{ entry.date|date:"Y-m-d" }}">Close</button>
-				</dialog>
-			{% endfor %}
 
 			{# Phones: the same events as a list, each opening in place. #}
 			<ul class="fasts-preview-list">
