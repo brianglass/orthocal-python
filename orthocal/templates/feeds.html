@@ -65,6 +65,9 @@
 	<section class="fasts-preview" aria-labelledby="fasts-preview-heading">
 		<h4 id="fasts-preview-heading">Preview</h4>
 
+		{% if fasts_preview_embed_url %}
+		<iframe src="{{ fasts_preview_embed_url }}" title="Preview of the fasts-only calendar" width="800" height="600" loading="lazy"></iframe>
+		{% else %}
 		<p>The next two weeks of the Slavic, new calendar feed, as they'd appear in your calendar. Select a day to see it in detail.</p>
 
 		{% if fasts_preview.entries %}
@@ -165,6 +168,7 @@
 			</script>
 		{% else %}
 			<p>No fast days in the next two weeks.</p>
+		{% endif %}
 		{% endif %}
 	</section>
 {% endblock %}

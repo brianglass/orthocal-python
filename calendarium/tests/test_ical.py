@@ -7,7 +7,7 @@ from urllib.parse import urljoin, urlparse
 import icalendar
 
 from django.conf import settings
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import resolve, reverse
 from django.utils import timezone
 
@@ -277,3 +277,13 @@ class FastsPreviewTest(TestCase):
         self.assertIn('<dialog id="fast-2026-11-30"', content)
         self.assertNotIn('<dialog id="fast-2026-12-01"', content)
         self.assertNotIn('<dialog id="fast-2026-11-16"', content)
+
+    @override_settings(ORTHOCAL_FASTS_PREVIEW_EMBED_URL='https://calendar.google.com/calendar/embed?src=abc%40import.calendar.google.com&ctz=America%2FDenver')
+    def test_embed_url_replaces_preview(self):
+        """FASTS_PREVIEW_EMBED_URL puts the owner's embedded calendar where
+        the built-in preview would be."""
+        response = self.client.get(reverse('feeds'))
+
+        self.assertContains(response, '<iframe src="https://calendar.google.com/calendar/embed?src=abc%40import.calendar.google.com&amp;ctz=America%2FDenver" title="Preview of the fasts-only calendar"')
+        self.assertNotContains(response, 'fasts-preview-calendar')
+        self.assertNotContains(response, '<dialog')

@@ -56,7 +56,11 @@ async def mcp_server_card(request):
 
 @etag
 async def feeds(request):
-    return TemplateResponse(request, 'feeds.html', {'fasts_preview': await fasts_preview(request.build_absolute_uri)})
+    if embed_url := settings.ORTHOCAL_FASTS_PREVIEW_EMBED_URL:
+        context = {'fasts_preview_embed_url': embed_url}
+    else:
+        context = {'fasts_preview': await fasts_preview(request.build_absolute_uri)}
+    return TemplateResponse(request, 'feeds.html', context)
 
 @etag
 async def about(request):
