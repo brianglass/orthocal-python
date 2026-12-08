@@ -50,4 +50,15 @@
 
 	<p>You can see what this looks like in Google Calendar below.</p>
 	<iframe src="https://calendar.google.com/calendar/embed?src=k8gcmal1m8t5dpgiqm9irq6efimiu4jc%40import.calendar.google.com&ctz=America%2FDenver" width="800" height="600"></iframe>
+
+	<h4>Fasts only</h4>
+
+	<p>To see the fasting rule for each day at a glance, subscribe to one of these. Each fasting day's event is titled with the fast alone (for example, "Nativity Fast &ndash; Wine and Oil are Allowed").</p>
+
+	<ul>
+		<li>Slavic, new calendar: <a href="{% url "ical-fasts" tradition="slavic" cal="gregorian" %}">{% fullurl "ical-fasts" tradition="slavic" cal="gregorian" %}</a></li>
+		<li>Slavic, old calendar: <a href="{% url "ical-fasts" tradition="slavic" cal="julian" %}">{% fullurl "ical-fasts" tradition="slavic" cal="julian" %}</a></li>
+		<li>Greek, new calendar: <a href="{% url "ical-fasts" tradition="greek" cal="gregorian" %}">{% fullurl "ical-fasts" tradition="greek" cal="gregorian" %}</a></li>
+		<li>Greek, old calendar: <a href="{% url "ical-fasts" tradition="greek" cal="julian" %}">{% fullurl "ical-fasts" tradition="greek" cal="julian" %}</a></li>
+	</ul>
 {% endblock %}
