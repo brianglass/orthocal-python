@@ -861,8 +861,10 @@ main#orthocal .fasts-preview-notes p {
     overflow-wrap: anywhere;
 }
 
-/* Phones: a seven-column table can't fit, so show the list instead. */
-@media (max-width: 600px) {
+/* Below about 900px of content width a day's cell is too narrow for its
+   emoji title, so show the list instead. A container query, since the
+   column's width, not the window's, is what decides it. */
+@container (max-width: 900px) {
     .fasts-preview-calendar {
         display: none;
     }
