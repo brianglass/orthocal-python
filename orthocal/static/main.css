@@ -714,6 +714,44 @@ main#orthocal p {
     margin-top: 0;
     margin-bottom: 0;
 }
+/* Feeds page: the fasts-only feeds, one row each, with links that
+   subscribe in a calendar app, in Google Calendar, or give the address. */
+.fasts-feeds {
+    margin: 1em auto;
+    border-collapse: collapse;
+}
+.fasts-feeds th,
+.fasts-feeds td {
+    padding: 0.3em 1em 0.3em 0;
+    text-align: left;
+    font-weight: normal;
+}
+/* Phones: the feeds table becomes a list, one item per feed with its
+   three links beneath it. */
+.fasts-feeds-list {
+    display: none;
+}
+@container (max-width: 600px) {
+    .fasts-feeds {
+        display: none;
+    }
+    .fasts-feeds-list {
+        display: block;
+    }
+}
+/* A box with an arrow out of its top-right corner: the link opens in a
+   new tab. The SVG's aria-label says so to screen readers. */
+.external-link svg {
+    width: 0.75em;
+    height: 0.75em;
+    margin-left: 0.3em;
+    vertical-align: -0.05em;
+}
+.fasts-feeds thead th {
+    color: var(--color-text-table-header);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
 /* Feeds page: a preview of the fasts-only iCal feed. Wide screens get a
    month-view table whose events open their notes in a modal <dialog>;
    phones get the same events as a list of native <details>, the summary

@@ -287,3 +287,12 @@ class FastsPreviewTest(TestCase):
         self.assertContains(response, '<iframe src="https://calendar.google.com/calendar/embed?src=abc%40import.calendar.google.com&amp;ctz=America%2FDenver" title="Preview of the fasts-only calendar"')
         self.assertNotContains(response, 'fasts-preview-calendar')
         self.assertNotContains(response, '<dialog')
+
+    def test_fasts_feeds_have_subscribe_links(self):
+        """Each fasts feed offers subscribing in a calendar app (webcal://)
+        and in Google Calendar, not only the download URL."""
+        response = self.client.get(reverse('feeds'))
+
+        self.assertContains(response, '<a href="webcal://testserver/api/slavic/gregorian/ical/fasts/">Subscribe</a>')
+        self.assertContains(response, '<a href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Ftestserver%2Fapi%2Fgreek%2Fjulian%2Fical%2Ffasts%2F" target="_blank" rel="noopener" class="external-link">Subscribe<svg role="img" aria-label="(opens in new tab)"')
+        self.assertContains(response, '<a href="http://testserver/api/greek/gregorian/ical/fasts/">Feed address</a>')

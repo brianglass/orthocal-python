@@ -55,12 +55,41 @@
 
 	<p>To see the fasting rule for each day at a glance, subscribe to one of these. Each fasting day's event is titled with the fast alone (for example, "Nativity Fast &ndash; Wine and Oil are Allowed").</p>
 
-	<ul>
-		<li>Slavic, new calendar: <a href="{% url "ical-fasts" tradition="slavic" cal="gregorian" %}">{% fullurl "ical-fasts" tradition="slavic" cal="gregorian" %}</a></li>
-		<li>Slavic, old calendar: <a href="{% url "ical-fasts" tradition="slavic" cal="julian" %}">{% fullurl "ical-fasts" tradition="slavic" cal="julian" %}</a></li>
-		<li>Greek, new calendar: <a href="{% url "ical-fasts" tradition="greek" cal="gregorian" %}">{% fullurl "ical-fasts" tradition="greek" cal="gregorian" %}</a></li>
-		<li>Greek, old calendar: <a href="{% url "ical-fasts" tradition="greek" cal="julian" %}">{% fullurl "ical-fasts" tradition="greek" cal="julian" %}</a></li>
+	<table class="fasts-feeds">
+		<thead>
+			<tr>
+				<th scope="col">Feed</th>
+				<th scope="col">Calendar app</th>
+				<th scope="col">Google Calendar</th>
+				<th scope="col">Other apps</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for feed in fasts_feeds %}
+				<tr>
+					<th scope="row">{{ feed.name }}</th>
+					<td><a href="{{ feed.webcal }}">Subscribe</a></td>
+					<td><a href="{{ feed.google }}" target="_blank" rel="noopener" class="external-link">Subscribe<svg role="img" aria-label="(opens in new tab)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></td>
+					<td><a href="{{ feed.url }}">Feed address</a></td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{# Phones: the same links as a list, one item per feed. #}
+	<ul class="fasts-feeds-list">
+		{% for feed in fasts_feeds %}
+			<li>{{ feed.name }}
+				<ul>
+					<li>Calendar app: <a href="{{ feed.webcal }}">Subscribe</a></li>
+					<li>Google Calendar: <a href="{{ feed.google }}" target="_blank" rel="noopener" class="external-link">Subscribe<svg role="img" aria-label="(opens in new tab)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+					<li>Other apps: <a href="{{ feed.url }}">Feed address</a></li>
+				</ul>
+			</li>
+		{% endfor %}
 	</ul>
+
+	<p>Subscribing keeps the calendar up to date. "Calendar app" opens Apple Calendar, Outlook or whichever app handles calendars on your device; for any other app, copy the feed address.</p>
 
 	<section class="fasts-preview" aria-labelledby="fasts-preview-heading">
 		<h4 id="fasts-preview-heading">Preview</h4>
