@@ -37,6 +37,7 @@ also be passed to a container at runtime using the docker -e argument.
 	PORT - the port for the web service to listen on; This must be set. There is no default.
 	ALLOWED_HOSTS - See Django docs for [ALLOWED_HOSTS](https://docs.djangoproject.com/en/4.2/ref/settings/#allowed-hosts).
 	WEB_CONCURRENCY - How many processes to run (see uvicorn docs)
+	FASTS_PREVIEW_EMBED_URL - optional; an embeddable calendar URL (e.g. the src of a public Google Calendar's embed code, subscribed to a fasts-only feed) shown on the feeds page in place of the built-in fasts preview
 
 ## For Local Development
 

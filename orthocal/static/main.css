@@ -714,6 +714,203 @@ main#orthocal p {
     margin-top: 0;
     margin-bottom: 0;
 }
+/* Feeds page: the fasts-only feeds, one row each, with links that
+   subscribe in a calendar app, in Google Calendar, or give the address. */
+.fasts-feeds {
+    margin: 1em auto;
+    border-collapse: collapse;
+}
+.fasts-feeds th,
+.fasts-feeds td {
+    padding: 0.3em 1em 0.3em 0;
+    text-align: left;
+    font-weight: normal;
+}
+/* Phones: the feeds table becomes a list, one item per feed with its
+   three links beneath it. */
+.fasts-feeds-list {
+    display: none;
+}
+@container (max-width: 600px) {
+    .fasts-feeds {
+        display: none;
+    }
+    .fasts-feeds-list {
+        display: block;
+    }
+}
+/* A box with an arrow out of its top-right corner: the link opens in a
+   new tab. The SVG's aria-label says so to screen readers. */
+.external-link svg {
+    width: 0.75em;
+    height: 0.75em;
+    margin-left: 0.3em;
+    vertical-align: -0.05em;
+}
+.fasts-feeds thead th {
+    color: var(--color-text-table-header);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+/* Feeds page: a preview of the fasts-only iCal feed. Wide screens get a
+   month-view table whose events open their notes in a modal <dialog>;
+   phones get the same events as a list of native <details>, the summary
+   being the event's title and opening it showing the notes. */
+.fasts-preview-calendar {
+    width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.fasts-preview-calendar th {
+    padding: 0.25em;
+    font-weight: normal;
+    color: var(--color-text-table-header);
+}
+.fasts-preview-calendar td {
+    height: 6em;
+    padding: 0.25em;
+    vertical-align: top;
+    border: 1px solid var(--color-border-light);
+}
+.fasts-preview-calendar td.outside {
+    background: var(--color-bg-table-cell);
+}
+/* td > time: the cell's day number, not the date in its nested dialog. */
+.fasts-preview-calendar td.outside > time {
+    color: var(--color-text-faint);
+}
+.fasts-preview-calendar td > time {
+    display: block;
+    font-size: 0.85em;
+    color: var(--color-text-secondary);
+}
+.fasts-preview-event {
+    display: block;
+    width: 100%;
+    margin-top: 0.25em;
+    padding: 0.2em 0.3em;
+    font: inherit;
+    font-size: 0.8em;
+    text-align: left;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    background: var(--color-bg-in-fast);
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    cursor: pointer;
+}
+/* The whole cell opens the day's dialog: the button's click area is
+   stretched over its cell, so the cell has no second control. */
+.fasts-preview-calendar td:has(.fasts-preview-event) {
+    position: relative;
+    cursor: pointer;
+}
+.fasts-preview-event::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+/* Each day's dialog is nested in its cell, and hovering the open dialog
+   counts as hovering the cell: skip the hover look while it's open. */
+.fasts-preview-calendar td:has(.fasts-preview-event):not(:has(dialog[open])):hover {
+    background: var(--color-bg-table-hover);
+}
+.fasts-preview-calendar td:has(.fasts-preview-event):not(:has(dialog[open])):hover .fasts-preview-event {
+    background: var(--color-bg-table-fast-hover);
+}
+
+.fasts-preview-dialog {
+    max-width: min(32em, 90vw);
+    padding: 1.25em 1.5em;
+    color: var(--color-text);
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    /* The page justifies #content and centers headings; a justified line
+       ahead of a long URL spreads its words across the dialog. */
+    text-align: left;
+    /* Nested in an event's cell, it would inherit the cell's pointer. */
+    cursor: auto;
+}
+/* Without these two, scrolling over the backdrop or inside the dialog
+   scrolls the page behind it. */
+.fasts-preview-dialog:modal {
+    overscroll-behavior: contain;
+}
+.fasts-preview-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(0, 0, 0, 0.4);
+    /* Set here too: the cursor the dialog would otherwise inherit from its
+       event's cell doesn't stop at the dialog's own cursor: auto. */
+    cursor: default;
+}
+.fasts-preview-dialog h1 {
+    margin: 0 0 0.5em;
+    text-align: left;
+    font-size: 1.2em;
+}
+.fasts-preview-dialog button {
+    display: block;
+    margin-left: auto;
+    cursor: pointer;
+}
+main#orthocal .fasts-preview-dialog p {
+    text-indent: 0;
+    margin-bottom: 0.75em;
+    overflow-wrap: anywhere;
+}
+
+.fasts-preview-list {
+    display: none;
+    list-style: none;
+    padding: 0;
+    margin: 1em 0;
+    border: 1px solid var(--color-border-light);
+    border-radius: 3px;
+}
+.fasts-preview-list li + li {
+    border-top: 1px solid var(--color-border-light);
+}
+.fasts-preview-list summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    padding: 0.5em 0.75em;
+    cursor: pointer;
+}
+.fasts-preview-list summary:hover {
+    background: var(--color-bg-hover);
+}
+.fasts-preview-list summary time {
+    min-width: 7em;
+    color: var(--color-text-secondary);
+}
+.fasts-preview-list details[open] summary {
+    background: var(--color-bg-in-fast);
+}
+main#orthocal .fasts-preview-notes p {
+    text-indent: 0;
+}
+.fasts-preview-notes {
+    padding: 0.5em 0.75em 0.75em;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Below about 900px of content width a day's cell is too narrow for its
+   emoji title, so show the list instead. A container query, since the
+   column's width, not the window's, is what decides it. */
+@container (max-width: 900px) {
+    .fasts-preview-calendar {
+        display: none;
+    }
+    .fasts-preview-list {
+        display: block;
+    }
+}
+
 main#orthocal iframe {
     margin: 4% auto;
     width: 100%;

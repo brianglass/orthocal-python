@@ -1,6 +1,6 @@
 {% extends "content_base.html" %}
 
-{% load fullurl %}
+{% load fullurl static %}
 
 {% block title %}Orthodox iCal and RSS Feeds{% endblock %}
 
@@ -50,4 +50,134 @@
 
 	<p>You can see what this looks like in Google Calendar below.</p>
 	<iframe src="https://calendar.google.com/calendar/embed?src=k8gcmal1m8t5dpgiqm9irq6efimiu4jc%40import.calendar.google.com&ctz=America%2FDenver" width="800" height="600"></iframe>
+
+	<h4>Fasts only</h4>
+
+	<p>To see the fasting rule for each day at a glance, subscribe to one of these. Each fasting day's event is titled with the fast alone (for example, "Nativity Fast &ndash; Wine and Oil are Allowed").</p>
+
+	<table class="fasts-feeds">
+		<thead>
+			<tr>
+				<th scope="col">Feed</th>
+				<th scope="col">Calendar app</th>
+				<th scope="col">Google Calendar</th>
+				<th scope="col">Other apps</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for feed in fasts_feeds %}
+				<tr>
+					<th scope="row">{{ feed.name }}</th>
+					<td><a href="{{ feed.webcal }}">Subscribe</a></td>
+					<td><a href="{{ feed.google }}" target="_blank" rel="noopener" class="external-link">Subscribe<svg role="img" aria-label="(opens in new tab)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></td>
+					<td><a href="{{ feed.url }}">Feed address</a></td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{# Phones: the same links as a list, one item per feed. #}
+	<ul class="fasts-feeds-list">
+		{% for feed in fasts_feeds %}
+			<li>{{ feed.name }}
+				<ul>
+					<li>Calendar app: <a href="{{ feed.webcal }}">Subscribe</a></li>
+					<li>Google Calendar: <a href="{{ feed.google }}" target="_blank" rel="noopener" class="external-link">Subscribe<svg role="img" aria-label="(opens in new tab)" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+					<li>Other apps: <a href="{{ feed.url }}">Feed address</a></li>
+				</ul>
+			</li>
+		{% endfor %}
+	</ul>
+
+	<p>Subscribing keeps the calendar up to date. "Calendar app" opens Apple Calendar, Outlook or whichever app handles calendars on your device; for any other app, copy the feed address.</p>
+
+	<section class="fasts-preview" aria-labelledby="fasts-preview-heading">
+		<h4 id="fasts-preview-heading">Preview</h4>
+
+		{% if fasts_preview_embed_url %}
+		<iframe src="{{ fasts_preview_embed_url }}" title="Preview of the fasts-only calendar" width="800" height="600" loading="lazy"></iframe>
+		{% else %}
+		<p>The next two weeks of the Slavic, new calendar feed, as they'd appear in your calendar. Select a day to see it in detail.</p>
+
+		{% if fasts_preview.entries %}
+			{# Wide screens: a month-view table, each event opening its notes in a dialog nested in its cell. #}
+			<table class="fasts-preview-calendar">
+				<thead>
+					<tr>
+						<th scope="col" abbr="Sunday">Sun</th>
+						<th scope="col" abbr="Monday">Mon</th>
+						<th scope="col" abbr="Tuesday">Tue</th>
+						<th scope="col" abbr="Wednesday">Wed</th>
+						<th scope="col" abbr="Thursday">Thu</th>
+						<th scope="col" abbr="Friday">Fri</th>
+						<th scope="col" abbr="Saturday">Sat</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for week in fasts_preview.weeks %}
+						<tr>
+							{% for cell in week %}
+								<td{% if not cell.in_range %} class="outside"{% endif %}>
+									<time datetime="{{ cell.date|date:"Y-m-d" }}">{% if cell.date.day == 1 or forloop.parentloop.first and forloop.first %}{{ cell.date|date:"M j" }}{% else %}{{ cell.date.day }}{% endif %}</time>
+									{% if cell.entry %}
+										<button type="button" class="fasts-preview-event" command="show-modal" commandfor="fast-{{ cell.date|date:"Y-m-d" }}">{{ cell.entry.title }}</button>
+										<dialog id="fast-{{ cell.date|date:"Y-m-d" }}" class="fasts-preview-dialog" closedby="any" aria-labelledby="fast-{{ cell.date|date:"Y-m-d" }}-title">
+											<h1 id="fast-{{ cell.date|date:"Y-m-d" }}-title">{{ cell.entry.title }}</h1>
+											<p><time datetime="{{ cell.date|date:"Y-m-d" }}">{{ cell.date|date:"l, F j" }}</time></p>
+											<p>{{ cell.entry.rule }}</p>
+											<p>Follow this link for the full day: <a href="{{ cell.entry.url }}" autofocus>{{ cell.entry.url }}</a></p>
+											<button type="button" command="close" commandfor="fast-{{ cell.date|date:"Y-m-d" }}">Close</button>
+										</dialog>
+									{% endif %}
+								</td>
+							{% endfor %}
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+
+			{# Phones: the same events as a list, each opening in place. #}
+			<ul class="fasts-preview-list">
+				{% for entry in fasts_preview.entries %}
+					<li>
+						<details>
+							<summary><time datetime="{{ entry.date|date:"Y-m-d" }}">{{ entry.date|date:"D, M j" }}</time> <span class="fasts-preview-title">{{ entry.title }}</span></summary>
+							<div class="fasts-preview-notes">
+								<p>{{ entry.rule }}</p>
+								<p>Follow this link for the full day: <a href="{{ entry.url }}">{{ entry.url }}</a></p>
+							</div>
+						</details>
+					</li>
+				{% endfor %}
+			</ul>
+
+			<script>
+				// Closing a dialog returns focus to the day that opened it. Browsers
+				// do this themselves only when the clicked button took focus, and
+				// Safari doesn't focus buttons on click, so remember the opener.
+				const openers = new WeakMap();
+				for (const dialog of document.querySelectorAll('.fasts-preview-dialog')) {
+					dialog.addEventListener('command', (event) => {
+						if (event.command === 'show-modal') openers.set(dialog, event.source);
+					});
+					dialog.addEventListener('close', () => openers.get(dialog)?.focus());
+				}
+
+				// Polyfills, vendored in static/ and loaded only where the feature
+				// is missing: invoker commands (command/commandfor, Safari before
+				// 26.2) and closedby="any", which closes a dialog on a click outside
+				// it (Safari). The invokers polyfill sends the same command event, so
+				// the focus return above works with it too.
+				if (!('commandForElement' in HTMLButtonElement.prototype)) {
+					import('{% static "invokers-polyfill/invoker.min.js" %}');
+				}
+				if (!('closedBy' in HTMLDialogElement.prototype)) {
+					import('{% static "dialog-closedby-polyfill/index.js" %}');
+				}
+			</script>
+		{% else %}
+			<p>No fast days in the next two weeks.</p>
+		{% endif %}
+		{% endif %}
+	</section>
 {% endblock %}

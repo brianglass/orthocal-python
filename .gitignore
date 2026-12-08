@@ -9,7 +9,9 @@ ve
 .firebase
 static
 default-cache
+test-default-cache
 day-cache
+test-day-cache
 
 # Raw HTML cache for the oca.org harvests; the parsed JSON beside it is
 # what matters, and this is re-fetchable (slowly -- see tools/oca/README.md).

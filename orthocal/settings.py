@@ -51,6 +51,9 @@ SECURE_PROXY_SSL_HEADER = 'HTTP_X_FORWARDED_PROTO', 'https'
 ORTHOCAL_ICAL_TZ = zoneinfo.ZoneInfo(TIME_ZONE)
 ORTHOCAL_ICAL_TTL = 24  # hours
 ORTHOCAL_PUBLIC_URL = os.environ.get('BASE_URL', 'https://orthocal.info')
+# An embeddable calendar URL (e.g. a public Google Calendar subscribed to the
+# fasts-only feed) to show on the feeds page in place of the built-in preview.
+ORTHOCAL_FASTS_PREVIEW_EMBED_URL = os.environ.get('FASTS_PREVIEW_EMBED_URL', '')
 ORTHOCAL_MAX_AGE = 60 * 60
 ORTHOCAL_VARY_HEADERS = ['Accept-Language']
 ORTHOCAL_WEBSUB_URL = 'https://pubsubhubbub.appspot.com'
@@ -145,6 +148,11 @@ SESSION_COOKIE_NAME = '__session'
 SESSION_COOKIE_AGE = 4 * 7 * 24 * 60 * 60  # 4 weeks
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
+# Tests get their own cache directories: they clear the caches and fill
+# them with content built for http://testserver, which a dev server in the
+# same checkout would otherwise go on serving.
+_CACHE_PREFIX = 'test-' if TESTING else ''
+
 CACHES = {
     'default': {
         # We use a file base cache so that uvicorn workers can share the cache.
@@ -152,7 +160,7 @@ CACHES = {
         # should be fast.
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
         'TIMEOUT': ORTHOCAL_MAX_AGE,
-        'LOCATION': BASE_DIR / 'default-cache',
+        'LOCATION': BASE_DIR / f'{_CACHE_PREFIX}default-cache',
         'OPTIONS': {
             'MAX_ENTRIES': 1000,
         },
@@ -167,7 +175,7 @@ CACHES = {
     'days': {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
         'TIMEOUT': ORTHOCAL_ICAL_TTL * 60 * 60,
-        'LOCATION': BASE_DIR / 'day-cache',
+        'LOCATION': BASE_DIR / f'{_CACHE_PREFIX}day-cache',
         'OPTIONS': {
             'MAX_ENTRIES': 3000,
         },
