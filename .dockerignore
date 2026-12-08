@@ -17,7 +17,9 @@ skill-package
 .firebase
 static
 default-cache
+test-default-cache
 day-cache
+test-day-cache
 
 # Scratch/research data and one-off scripts -- not used by the running app,
 # only by manual data-ingestion/analysis work. See git status for the full,
