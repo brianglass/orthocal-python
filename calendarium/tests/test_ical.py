@@ -1,5 +1,7 @@
 import datetime
+import re
 
+from unittest import mock
 from urllib.parse import urljoin, urlparse
 
 import icalendar
@@ -244,3 +246,34 @@ class FastsCalendarTest(TestCase):
             with self.subTest(dt=dt):
                 self.assertEqual(events[dt].decoded('summary'), summary)
                 self.assertTrue(events[dt].decoded('description').startswith(rule + '\n\n'))
+
+
+class FastsPreviewTest(TestCase):
+    def test_feeds_page_previews_fasts_feed(self):
+        """The feeds page shows the next two weeks of fasting days the way
+        the fasts feed titles them: in a month-view table whose events open
+        their notes in a dialog, and in a list for phones."""
+        today = datetime.date(2026, 11, 17)  # a Tuesday
+        with mock.patch('django.utils.timezone.localdate', return_value=today):
+            response = self.client.get(reverse('feeds'))
+
+        title = '\u2705🍷🫒 | 🚫🥩🐟🧀🥚 \u2014 Nativity Fast'
+        rule = 'Wine and Oil are Allowed. Abstain from meat, fish, dairy, and eggs.'
+
+        # The table's event opens the day's dialog, which holds the notes.
+        self.assertContains(response, f'command="show-modal" commandfor="fast-2026-11-17">{title}</button>', html=False)
+        content = response.content.decode()
+        dialog = re.search(r'<dialog id="fast-2026-11-17".*?</dialog>', content, re.DOTALL).group()
+        self.assertIn(rule, dialog)
+        self.assertIn('http://testserver/readings/slavic/gregorian/2026/11/17/', dialog)
+
+        # The list for phones.
+        self.assertContains(response, '<time datetime="2026-11-17">Tue, Nov 17</time>')
+
+        # Sunday-to-Saturday weeks: Sunday the 15th pads the first week, and
+        # only the two weeks from today have events.
+        self.assertRegex(content, r'<td class="outside">\s*<time datetime="2026-11-15">')
+        self.assertRegex(content, r'<td>\s*<time datetime="2026-11-17">')
+        self.assertIn('<dialog id="fast-2026-11-30"', content)
+        self.assertNotIn('<dialog id="fast-2026-12-01"', content)
+        self.assertNotIn('<dialog id="fast-2026-11-16"', content)

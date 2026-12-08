@@ -6,6 +6,8 @@ from django.http import JsonResponse
 from django.template.response import TemplateResponse
 from django.views import generic
 
+from calendarium.ical import fasts_preview
+
 from .apps import OrthocalConfig
 from .decorators import etag
 
@@ -54,7 +56,7 @@ async def mcp_server_card(request):
 
 @etag
 async def feeds(request):
-    return TemplateResponse(request, 'feeds.html')
+    return TemplateResponse(request, 'feeds.html', {'fasts_preview': await fasts_preview(request.build_absolute_uri)})
 
 @etag
 async def about(request):

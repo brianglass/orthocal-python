@@ -151,6 +151,24 @@ def generate_fasts_ical(timestamp, cal, tradition, build_absolute_uri):
     start_dt = timestamp.date() - timedelta(days=30)
     end_dt = start_dt + timedelta(days=30 * 7)
 
+    for entry in fast_entries(start_dt, end_dt, cal, tradition, build_absolute_uri):
+        event = icalendar.Event()
+        event.add('uid', f'fast-{entry["date"].strftime("%Y-%m-%d")}.{title}@orthocal.info')
+        event.add('dtstamp', timestamp)
+        event.add('dtstart', entry['date'])
+        event.add('dtend', entry['date'] + timedelta(days=1))
+        event.add('summary', entry['title'])
+        event.add('description', f'{entry["rule"]}\n\nFollow this link for the full day:\n{entry["url"]}')
+        event.add('url', entry['url'])
+        event.add('class', 'public')
+        calendar.add_component(event)
+
+    return calendar
+
+def fast_entries(start_dt, end_dt, cal, tradition, build_absolute_uri):
+    """The fasting days from start_dt through end_dt as the fasts-only feed
+    shows them: date, title, rule (the notes' first line) and day page url.
+    The feeds page previews the feed from these too."""
     for dt in rrule(DAILY, dtstart=start_dt, until=end_dt):
         dt = dt.date()
         day = liturgics.Day(dt.year, dt.month, dt.day, calendar=cal, tradition=tradition)
@@ -164,20 +182,39 @@ def generate_fasts_ical(timestamp, cal, tradition, build_absolute_uri):
             'month': dt.month,
             'day': dt.day
         })
-        url = build_absolute_uri(day_path)
 
-        event = icalendar.Event()
-        event.add('uid', f'fast-{dt.strftime("%Y-%m-%d")}.{title}@orthocal.info')
-        event.add('dtstamp', timestamp)
-        event.add('dtstart', dt)
-        event.add('dtend', dt + timedelta(days=1))
-        event.add('summary', f'{fast_emojis(day)} \u2014 {day.fast_level_desc}')
-        event.add('description', f'{fast_rule(day)}\n\nFollow this link for the full day:\n{url}')
-        event.add('url', url)
-        event.add('class', 'public')
-        calendar.add_component(event)
+        yield {
+            'date': dt,
+            'title': f'{fast_emojis(day)} \u2014 {day.fast_level_desc}',
+            'rule': fast_rule(day),
+            'url': build_absolute_uri(day_path),
+        }
 
-    return calendar
+@in_thread_pool
+def fasts_preview(build_absolute_uri, days=14):
+    """The next two weeks of the Slavic new-calendar fasts feed, for the
+    feeds page. Links stay on whichever site is showing the preview.
+
+    Returns the entries as a list, and as Sunday-to-Saturday weeks for a
+    month-view table: each cell is {'date', 'entry', 'in_range'}, with
+    entry None on days without a fast and in_range False on the days the
+    first and last weeks pad out."""
+    start_dt = timezone.localdate()
+    end_dt = start_dt + timedelta(days=days - 1)
+    entries = list(fast_entries(start_dt, end_dt, Calendar.Gregorian, Tradition.Slavic, build_absolute_uri))
+
+    by_date = {entry['date']: entry for entry in entries}
+    first_sunday = start_dt - timedelta(days=(start_dt.weekday() + 1) % 7)
+    weeks = []
+    dt = first_sunday
+    while dt <= end_dt:
+        weeks.append([
+            {'date': d, 'entry': by_date.get(d), 'in_range': start_dt <= d <= end_dt}
+            for d in (dt + timedelta(days=i) for i in range(7))
+        ])
+        dt += timedelta(days=7)
+
+    return {'entries': entries, 'weeks': weeks}
 
 # The foods Day.fast_abstentions names, in the order the emojis are shown.
 _FOOD_EMOJIS = {

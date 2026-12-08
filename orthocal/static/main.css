@@ -714,6 +714,155 @@ main#orthocal p {
     margin-top: 0;
     margin-bottom: 0;
 }
+/* Feeds page: a preview of the fasts-only iCal feed. Wide screens get a
+   month-view table whose events open their notes in a modal <dialog>;
+   phones get the same events as a list of native <details>, the summary
+   being the event's title and opening it showing the notes. */
+.fasts-preview-calendar {
+    width: 100%;
+    margin: 1em 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.fasts-preview-calendar th {
+    padding: 0.25em;
+    font-weight: normal;
+    color: var(--color-text-table-header);
+}
+.fasts-preview-calendar td {
+    height: 6em;
+    padding: 0.25em;
+    vertical-align: top;
+    border: 1px solid var(--color-border-light);
+}
+.fasts-preview-calendar td.outside {
+    background: var(--color-bg-table-cell);
+}
+.fasts-preview-calendar td.outside time {
+    color: var(--color-text-faint);
+}
+.fasts-preview-calendar time {
+    display: block;
+    font-size: 0.85em;
+    color: var(--color-text-secondary);
+}
+.fasts-preview-event {
+    display: block;
+    width: 100%;
+    margin-top: 0.25em;
+    padding: 0.2em 0.3em;
+    font: inherit;
+    font-size: 0.8em;
+    text-align: left;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    background: var(--color-bg-in-fast);
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    cursor: pointer;
+}
+/* The whole cell opens the day's dialog: the button's click area is
+   stretched over its cell, so the cell has no second control. */
+.fasts-preview-calendar td:has(.fasts-preview-event) {
+    position: relative;
+    cursor: pointer;
+}
+.fasts-preview-event::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+.fasts-preview-calendar td:has(.fasts-preview-event):hover {
+    background: var(--color-bg-table-hover);
+}
+.fasts-preview-calendar td:has(.fasts-preview-event):hover .fasts-preview-event {
+    background: var(--color-bg-table-fast-hover);
+}
+
+.fasts-preview-dialog {
+    max-width: min(32em, 90vw);
+    padding: 1.25em 1.5em;
+    color: var(--color-text);
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    /* The page justifies #content and centers headings; a justified line
+       ahead of a long URL spreads its words across the dialog. */
+    text-align: left;
+}
+/* Without these two, scrolling over the backdrop or inside the dialog
+   scrolls the page behind it. */
+.fasts-preview-dialog:modal {
+    overscroll-behavior: contain;
+}
+.fasts-preview-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(0, 0, 0, 0.4);
+}
+.fasts-preview-dialog h1 {
+    margin: 0 0 0.5em;
+    text-align: left;
+    font-size: 1.2em;
+}
+.fasts-preview-dialog button {
+    display: block;
+    margin-left: auto;
+    cursor: pointer;
+}
+main#orthocal .fasts-preview-dialog p {
+    text-indent: 0;
+    margin-bottom: 0.75em;
+    overflow-wrap: anywhere;
+}
+
+.fasts-preview-list {
+    display: none;
+    list-style: none;
+    padding: 0;
+    margin: 1em 0;
+    border: 1px solid var(--color-border-light);
+    border-radius: 3px;
+}
+.fasts-preview-list li + li {
+    border-top: 1px solid var(--color-border-light);
+}
+.fasts-preview-list summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    padding: 0.5em 0.75em;
+    cursor: pointer;
+}
+.fasts-preview-list summary:hover {
+    background: var(--color-bg-hover);
+}
+.fasts-preview-list summary time {
+    min-width: 7em;
+    color: var(--color-text-secondary);
+}
+.fasts-preview-list details[open] summary {
+    background: var(--color-bg-in-fast);
+}
+main#orthocal .fasts-preview-notes p {
+    text-indent: 0;
+}
+.fasts-preview-notes {
+    padding: 0.5em 0.75em 0.75em;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Phones: a seven-column table can't fit, so show the list instead. */
+@media (max-width: 600px) {
+    .fasts-preview-calendar {
+        display: none;
+    }
+    .fasts-preview-list {
+        display: block;
+    }
+}
+
 main#orthocal iframe {
     margin: 4% auto;
     width: 100%;
