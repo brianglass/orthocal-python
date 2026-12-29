@@ -852,6 +852,19 @@ class TestGreekLukanNumbering(TestCase):
         )
         self.assertIsNone(liturgics.GreekYear(2026).sunday_gospel_override(-77))
 
+    def test_canaanite_woman_uses_preceding_winter_on_same_calendar(self):
+        # These winters have room for the Canaanite Woman only on the
+        # Gregorian calendar. The Julian calendar keeps Zacchaeus.
+        for year, month, day in ((2025, 2, 2), (2028, 1, 30), (2030, 2, 10)):
+            for calendar, expected in (
+                (datetools.Calendar.Julian, 'Luke 19.1-10'),
+                (datetools.Calendar.Gregorian, 'Matthew 15.21-28'),
+            ):
+                with self.subTest(date=date(year, month, day), calendar=calendar):
+                    pday = liturgics.Day(year, month, day, calendar=calendar, tradition=Tradition.Greek)
+                    gospels = [r.pericope.display for r in pday.get_readings() if r.source == 'Gospel']
+                    self.assertIn(expected, gospels)
+
     def test_leavetaking_theophany_weekday_float(self):
         """Leavetaking of Theophany (theophany+8) has a fixed Greek-specific
         reading (Acts 2:38-43 / Luke 4:1-15, confirmed against 5 independent

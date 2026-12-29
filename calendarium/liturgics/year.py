@@ -778,7 +778,7 @@ class GreekYear(ByzantineYear):
         is what actually shows there; for a small gap (n<=3) the shared
         table's plain Zacchaeus content is correct as-is.
         """
-        preceding = GreekYear(self.year - 1)
+        preceding = GreekYear(self.year - 1, self.calendar)
         return preceding.regular_extra_sundays >= 4
 
     def sunday_gospel_override(self, pdist):
